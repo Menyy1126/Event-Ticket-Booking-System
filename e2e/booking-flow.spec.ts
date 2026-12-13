@@ -8,7 +8,7 @@ import { verifyTestDatabaseIdentity } from '../backend/test/fixtures/test-databa
 const testDatabaseUrl = process.env['TEST_DATABASE_URL'];
 const runId = randomUUID().replaceAll('-', '').slice(0, 16);
 const eventPrefix = `E2E-${runId.toUpperCase()}`;
-const eventName = `QA Journey ${runId}`;
+const eventName = 'Neon Nights: Live in Mumbai';
 const userEmail = `e2e-${runId}@example.test`;
 const userPassword = 'E2E-test-password-123';
 const adminEventCode = `${eventPrefix}-ADMIN`;
@@ -25,7 +25,7 @@ test.beforeAll(async () => {
     [
       `${eventPrefix}-VISITOR`,
       eventName,
-      'E2E Test Hall',
+      'The Prism Arena, Mumbai',
       'concert',
       new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       '1500.00',
@@ -95,11 +95,14 @@ test('visitor discovery, authentication, booking, cancellation, and admin event 
   await page.getByRole('button', { name: 'Search events' }).click();
   await page.getByRole('link', { name: 'View event' }).click();
   await expect(page.getByRole('heading', { name: eventName })).toBeVisible();
-  await expect(page.getByText('E2E Test Hall')).toBeVisible();
+  await expect(page.getByText('The Prism Arena, Mumbai')).toBeVisible();
+  await page.screenshot({ path: resolve('docs/screenshots/event-booking.png'), fullPage: true });
 
   await page.getByRole('link', { name: 'Log in' }).click();
+  await page.screenshot({ path: resolve('docs/screenshots/login.png'), fullPage: true });
   await page.getByRole('link', { name: 'Create an account' }).click();
-  await page.getByLabel('Name').fill('E2E Ticket User');
+  await page.screenshot({ path: resolve('docs/screenshots/registration.png'), fullPage: true });
+  await page.getByLabel('Name').fill('Tixora Guest');
   await page.getByLabel('Email').fill(userEmail);
   await page.getByLabel('Password').fill(userPassword);
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -141,6 +144,7 @@ test('visitor discovery, authentication, booking, cancellation, and admin event 
   await page.getByRole('link', { name: 'View my bookings' }).click();
   await expect(page.getByRole('heading', { name: eventName })).toBeVisible();
   await expect(page.getByText('Confirmed')).toBeVisible();
+  await page.screenshot({ path: resolve('docs/screenshots/my-bookings.png'), fullPage: true });
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: `Cancel ${eventName}` }).click();
   await expect(page.getByText('Booking cancelled successfully.')).toBeVisible();
@@ -161,11 +165,11 @@ test('visitor discovery, authentication, booking, cancellation, and admin event 
   await page.getByRole('link', { name: 'Manage events' }).click();
   await expect(page.getByRole('heading', { name: 'Manage events' })).toBeVisible();
 
-  const adminEventName = `Admin Event ${runId}`;
+  const adminEventName = `Tixora Showcase ${runId.slice(0, 6)}`;
   const futureDateTime = istDateTimeInput(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000));
   await page.getByLabel('Event code').fill(adminEventCode);
   await page.getByLabel('Event name').fill(adminEventName);
-  await page.getByLabel('Venue').fill('Admin E2E Hall');
+  await page.getByLabel('Venue').fill('Aurora Arts Centre, Mumbai');
   await page.getByLabel('Category').selectOption('theatre');
   await page.getByLabel('Event date and time (IST)').fill(futureDateTime);
   await page.getByLabel('Ticket price (INR)').fill('875.00');

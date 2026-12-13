@@ -1,141 +1,174 @@
-# Event Ticket Booking System
+# Tixora — Event Ticket Booking System
 
-A full stack ticket booking application for discovering upcoming events, reserving tickets, managing bookings, and administering events.
+Tixora is a full-stack event discovery and ticket booking application built as an Incubyte TDD assessment. Visitors can explore and search upcoming events; registered users can book tickets and manage eligible cancellations; administrators can manage events and ticket capacity.
+
+**Source repository:** [Menyy1126/Event-Ticket-Booking-System](https://github.com/Menyy1126/Event-Ticket-Booking-System)
 
 ## Features
 
-- Responsive event discovery, category chips, search, venue, date and price filters, and pagination.
-- Locally stored category artwork, responsive featured-event presentation, and detailed event booking panels.
-- Admin overview cards derived from upcoming event and current-page inventory data.
-- Event details and booking with server-authoritative availability and price.
-- Account registration, cookie-based login, session restoration, and logout.
-- Private booking history and eligible cancellation.
-- Admin event creation, update, deletion, and seat additions with server-side role enforcement.
-- INR display and event times formatted for Asia/Kolkata.
+- Responsive event discovery with category, name, venue, date, and price filters.
+- Event details with server-confirmed ticket price and availability.
+- Account registration, login, logout, and session restoration through an HTTP-only cookie.
+- User-scoped booking history and cancellation of eligible bookings.
+- Admin-only event creation, editing, deletion, and seat additions.
+- PostgreSQL transactions and constraints protect booking totals, seat availability, and price snapshots.
+- INR pricing and event times displayed in Asia/Kolkata.
 
-The API does not currently return event descriptions or provide a separate complete admin event listing. The frontend shows the fields the current API returns and uses the documented upcoming-events listing for admin event management.
-
-## Project documentation
-
-- [Product requirements](PRD.md)
-- [Design system and Tixora brand tokens](DESIGN.md)
-- [Architecture](ARCHITECTURE.md)
-- [Database design](DATABASE.md)
-- [API contract](API.md)
-- [Agent and AI-history instructions](AGENTS.md)
-- [Reusable future prompt templates](docs/prompt-templates/README.md)
-- [Assessment evidence audit](docs/ASSESSMENT-AUDIT.md)
-- [Latest test report](docs/test-report/FINAL-QA.md)
+The API does not provide event descriptions or a separate all-events admin listing. Public event listings show upcoming events, and the admin screen uses that documented listing. Payments, notifications, and external event-provider integrations are outside the current scope.
 
 ## Technology
 
-- Frontend: React, TypeScript, Vite, React Router, Tailwind CSS.
-- Backend: Node.js, TypeScript, Express, Zod, JWT in an HTTP-only cookie.
-- Database: PostgreSQL with versioned migrations and `pg`.
-- Tests: Vitest, React Testing Library, Supertest, Playwright.
+| Area | Stack |
+| --- | --- |
+| Frontend | React 18, TypeScript, Vite, React Router, Tailwind CSS |
+| Backend | Node.js 20+, TypeScript, Express, Zod |
+| Authentication | JWT in a server-set HTTP-only cookie; Argon2 password hashing |
+| Database | PostgreSQL, `pg`, versioned SQL migrations via `node-pg-migrate` |
+| Testing | Vitest, React Testing Library, Supertest, Playwright |
 
-## Architecture
+## Run locally
 
-The frontend is a React single-page application. It sends requests through one shared API client and keeps the JWT in the server-set HTTP-only cookie. The backend is an Express modular monolith; PostgreSQL is the source of truth for users, events, bookings, price snapshots, and ticket availability. Backend routes enforce authentication, admin roles, booking ownership, and transactional booking rules.
+### Prerequisites
 
-## Local setup
+- Node.js 20 or newer and npm.
+- A local PostgreSQL server and a development database.
 
-Requirements: Node.js 20 or newer, npm, and PostgreSQL.
+### Configure the backend
 
-1. Install workspace dependencies from the repository root:
+From the repository root, install workspace dependencies and create a private backend environment file:
 
-   ```sh
-   npm install
-   ```
+```sh
+npm install
+```
 
-2. Copy `backend/.env.example` to `backend/.env` and set the required development database URL, a strong JWT secret, JWT expiry, and frontend CORS origin. Keep `.env` files private and never use production credentials for local work.
+Copy `backend/.env.example` to `backend/.env`. Set `DATABASE_URL` to your local development database, `JWT_SECRET` to a random secret of at least 32 characters, `JWT_EXPIRES_IN`, and `CORS_ORIGIN` (normally `http://localhost:5173`). Never use production credentials or commit `.env` files.
 
-3. Create the local development database and set local PostgreSQL plus non-production seed admin credentials in `backend/.env`. From the `backend` directory, apply migrations and seed the admin and sample events:
+Create the development schema and seed a local admin account plus sample events:
 
-   ```sh
-   cd backend
-   npm run migrate
-   npm run seed
-   cd ..
-   ```
+```sh
+cd backend
+npm run migrate
+npm run seed
+cd ..
+```
 
-4. Copy `frontend/.env.example` to `frontend/.env`. Set `VITE_API_BASE_URL` to the backend origin (without `/api`); Vite proxies `/api` requests to that origin.
+Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `backend/.env` before seeding. The seed command is for local development only.
 
-5. Start the backend and frontend in separate terminals from the repository root:
+### Configure and start the frontend
 
-   ```sh
-   npm run dev:backend
-   npm run dev:frontend
-   ```
+Copy `frontend/.env.example` to `frontend/.env`. Set `VITE_API_BASE_URL` to the backend origin, such as `http://localhost:4000` (omit `/api`). Then start each workspace in a separate terminal from the repository root:
 
-The frontend is served by Vite. The backend health endpoint is `/health`.
+```sh
+npm run dev:backend
+npm run dev:frontend
+```
 
-## Environment variables
+Open the Vite URL printed in the frontend terminal, normally `http://localhost:5173`. The backend health check is available at `http://localhost:4000/health`.
 
-Backend variables and their purposes are listed in `backend/.env.example`; required settings include `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `CORS_ORIGIN`. `TEST_DATABASE_URL` is reserved for the dedicated disposable test database and must not point to development or production. Seed administrator variables are only for the seed command.
+### Environment variables
 
-The frontend's `VITE_API_BASE_URL` is public configuration, not a place for credentials. Currency and timezone display defaults are INR and Asia/Kolkata. The seed script requires `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`, only runs against a local non-production PostgreSQL server, and never logs either value.
+The example files document available settings: [`backend/.env.example`](backend/.env.example) and [`frontend/.env.example`](frontend/.env.example). `TEST_DATABASE_URL` must point only to the dedicated disposable `event_booking_test` database and be used with the `event_booking_test_user` role. The frontend `VITE_` settings are public configuration; never put secrets there.
 
-## Tests and checks
+## API overview
 
-From the repository root:
+The API base path is `/api`. The full contracts, validation rules, responses, and status codes are in [API.md](API.md).
+
+| Method | Route | Access | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/register` | Public | Register an account |
+| `POST` | `/api/auth/login` | Public | Sign in and set the auth cookie |
+| `POST` | `/api/auth/logout` | Public | Expire the auth cookie |
+| `GET` | `/api/auth/me` | Signed in | Restore the current user |
+| `GET` | `/api/events` | Public | List upcoming events |
+| `GET` | `/api/events/search` | Public | Search and filter events |
+| `GET` | `/api/events/:id` | Public | Read event details |
+| `POST` | `/api/events` | Admin | Create an event |
+| `PUT` | `/api/events/:id` | Admin | Update an event |
+| `DELETE` | `/api/events/:id` | Admin | Delete an event |
+| `POST` | `/api/events/:id/add-seats` | Admin | Increase event capacity |
+| `POST` | `/api/events/:id/book` | Signed in | Book tickets |
+| `GET` | `/api/bookings/me` | Signed in | View the caller's bookings |
+| `POST` | `/api/bookings/:id/cancel` | Booking owner | Cancel an eligible booking |
+
+## Tests and quality checks
+
+Run commands from the repository root:
 
 ```sh
 npm run test:frontend
-npm run lint:frontend
-npm run typecheck:frontend
-npm run build:frontend
 npm run test:backend
-npm run lint:backend
-npm run typecheck:backend
-npm run build:backend
-npm run typecheck:e2e
+npm run test:backend:integration
 npm run test:e2e
+npm run lint:frontend
+npm run lint:backend
+npm run typecheck:frontend
+npm run typecheck:backend
+npm run typecheck:e2e
+npm run build:frontend
+npm run build:backend
 npm run format:check
 ```
 
-### Latest verified run — 2026-12-13
+Database integration and E2E commands load `backend/.env`, verify the dedicated test database identity and permissions before writes, and use isolated fixture data. Do not run them with a development or production database URL.
 
-- Backend unit: **151 passed**.
-- PostgreSQL integration: **18 passed** against the guarded dedicated test database.
-- Frontend unit: **52 passed**.
-- Playwright E2E: **1 journey passed**.
-- Total: **222 passed, 0 failed, 0 skipped**.
-- Backend/frontend lint, backend/frontend/E2E typechecks, backend/frontend production builds, and format check: **passed**.
+### Latest verified results — 2026-12-13
+
+- Full recorded run: **222 passed, 0 failed, 0 skipped** — 151 backend unit, 18 PostgreSQL integration, 52 frontend unit, and 1 Playwright E2E case.
+- Backend and frontend lint, all three typechecks, both production builds, and formatting check passed in that recorded run.
+- During this README refresh, `npm run typecheck:e2e` passed and the Playwright journey passed **1/1**, recapturing the screenshots below from the running app with isolated test fixtures.
+- An intermediate screenshot-refresh run failed on an outdated E2E fixture assertion; the assertion was corrected and the final E2E run passed.
 - Coverage instrumentation was not run; no coverage percentage is claimed.
 
-See [the full test report](docs/test-report/FINAL-QA.md) and [assessment audit](docs/ASSESSMENT-AUDIT.md) for evidence and limitations.
+See the [full test report](docs/test-report/FINAL-QA.md) and [assessment evidence audit](docs/ASSESSMENT-AUDIT.md) for detail and limitations.
 
-E2E tests launch the frontend and backend locally, use Microsoft Edge through Playwright, and require `TEST_DATABASE_URL` to identify only `event_booking_test` as `event_booking_test_user`. The E2E suite creates isolated, uniquely named rows and removes only those rows afterward. Do not point it at a development or production database.
+## Application screenshots
 
-Run backend PostgreSQL integration tests from the repository root. The script loads the backend environment file and runs database suites serially because each suite verifies the database and invokes the migration runner:
+These are fresh Microsoft Edge screenshots captured by the Playwright journey on 2026-12-13. They show synthetic, isolated test fixtures in `event_booking_test`, not production users or events.
 
-```sh
-npm run test:backend:integration
-```
+### Homepage — desktop
 
-The integration fixture verifies it is connected as `event_booking_test_user` to `event_booking_test` before applying migrations or creating test data. Only run this command after configuring the dedicated test database.
+![Tixora homepage and upcoming events](docs/screenshots/events-desktop.png)
 
-The latest executed test counts and quality-check results are recorded in [docs/test-report/FINAL-QA.md](docs/test-report/FINAL-QA.md). These results describe the commands actually run; they do not imply that missing assessment materials or historical AI exports have been recovered.
+### Mobile view
 
-## Screenshots
+![Tixora homepage on a mobile viewport](docs/screenshots/events-mobile.png)
 
-Screenshots below were captured in Microsoft Edge from the running application during the Playwright journey. They show isolated event and account data created in the dedicated `event_booking_test` database.
+### Login
 
-### Upcoming events — desktop
+![Tixora login page](docs/screenshots/login.png)
 
-![Event listing on desktop](docs/screenshots/events-desktop.png)
+### Registration
 
-### Upcoming events — mobile
+![Tixora registration page](docs/screenshots/registration.png)
 
-![Event listing on mobile](docs/screenshots/events-mobile.png)
+### Event booking
 
-### Admin event management
+![Event details and ticket booking panel](docs/screenshots/event-booking.png)
 
-![Admin event management with seat addition](docs/screenshots/admin-events.png)
+### My bookings
+
+![Authenticated user's booking history](docs/screenshots/my-bookings.png)
+
+### Admin dashboard
+
+![Admin event management dashboard](docs/screenshots/admin-events.png)
+
+## Project and assessment documentation
+
+- [Product requirements](PRD.md) · [Design and brand system](DESIGN.md) · [Architecture](ARCHITECTURE.md)
+- [Database design](DATABASE.md) · [API contract](API.md) · [Agent guidance](AGENTS.md)
+- [Assessment evidence audit](docs/ASSESSMENT-AUDIT.md) · [Final QA report](docs/test-report/FINAL-QA.md)
+- [Reusable prompt templates](docs/prompt-templates/README.md) · [Prompt history guidance](prompts/README.md)
 
 ## My AI Usage
 
-OpenAI Codex was used to inspect project documentation and code, write and run tests, diagnose setup and application issues, implement approved backend and frontend work, update documentation, and run automated and browser checks. An OpenAI image-generation tool was used to create the current Tixora logo asset. The developer supplied and approved the product identity; later frontend work preserves its name, logo, favicon, and colors. AI assistance has not added runtime AI, payment processing, or external event-provider services.
+OpenAI Codex assisted with documentation and code review, test-first backend and frontend implementation, debugging, test execution, and this assessment documentation. An OpenAI image-generation tool created the existing Tixora logo asset. The developer selected and approved the product identity; subsequent work preserved the application name, logo, favicon, and brand colors. AI assistance did not add a runtime AI service or out-of-scope payment, messaging, or event-provider integrations.
 
-Reusable prompts created for future work are kept separately in [`docs/prompt-templates/`](docs/prompt-templates/). The root [`prompts/`](prompts/README.md) directory is reserved for genuine original conversation exports and real share links. No original project conversation export was found in the current working tree or Git history when the history workflow was restored. See [prompts/README.md](prompts/README.md) for the official export steps and privacy handling; prompt templates are not historical transcripts.
+The project conversation reference and its status are recorded in [`prompts/codex/README.md`](prompts/codex/README.md). The link is present in the project files but could not be independently opened with the available verification tools. No complete original Codex export is included, and no transcript has been reconstructed. Reusable templates are kept separately under [`docs/prompt-templates/`](docs/prompt-templates/README.md); they are not session records.
+
+## Assessment gaps
+
+- The assessment PDF/reference material was not available to compare; see the audit for requirements that remain unverified.
+- No complete original AI session export is included. Only the existing project conversation reference is recorded.
+- The available Git history does not demonstrate every Red-Green-Refactor stage, and earlier commits do not all contain AI co-author trailers. History was not rewritten.
+- Coverage percentage was not measured.

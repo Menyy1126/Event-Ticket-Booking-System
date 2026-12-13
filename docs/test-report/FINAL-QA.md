@@ -18,6 +18,14 @@ The PostgreSQL integration and browser fixtures verify the configured connection
 
 The Playwright scenario covers public discovery/search, registration/login, session restoration after reload, booking, booking history, eligible cancellation, regular-user denial of admin access, and admin create/add-seats/update/delete. It also checks horizontal overflow at 375, 768, 1024, and 1440 px and refreshes the screenshots under `docs/screenshots/`.
 
+### README screenshot refresh follow-up — 2026-12-13
+
+- `npm run typecheck:e2e`: passed.
+- `npm run test:e2e`: final run passed, 1 test. It recaptured homepage desktop, mobile, login, registration, event booking, booking history, and admin dashboard screenshots with isolated synthetic fixtures.
+- One preceding refresh attempt failed because the venue assertion still expected the previous fixture text. The assertion was updated; the final run passed.
+- A read-only post-run check confirmed the connection remained `event_booking_test` / `event_booking_test_user` and the E2E event and user fixtures had been cleaned up.
+- The full backend/frontend suites, lint, production builds, and formatting checks above were not rerun during this screenshot refresh.
+
 ## Quality checks
 
 | Check | Command | Result |
