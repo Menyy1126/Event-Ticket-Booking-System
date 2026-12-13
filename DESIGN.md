@@ -20,7 +20,7 @@ The interface should feel:
 
 ### 2.2 Visual Concept
 
-Use a clean event-discovery interface with a dark ink foundation, warm neutral surfaces, and a vivid indigo primary accent. Use amber for attention and coral only for destructive or critical states. Event cards should provide strong hierarchy for event name, date, venue, price, and availability.
+Use a clean event-discovery interface with a dark ink foundation, warm neutral surfaces, and Tixora's vivid violet primary accent with a restrained pink accent. Use amber for attention and red for destructive or critical states. Event cards should provide strong hierarchy for event name, date, venue, price, and availability.
 
 The visual system must prioritize readability over decoration. No decorative element may compete with event information or booking actions.
 
@@ -44,28 +44,30 @@ Tokens are the shared values that should be used consistently across all pages a
 
 | Token | Value | Usage |
 |---|---|---|
-| `color.ink.950` | `#101828` | Primary text, dark navigation, strong headings |
-| `color.ink.700` | `#344054` | Secondary text |
-| `color.ink.500` | `#667085` | Supporting text, placeholders |
-| `color.ink.300` | `#D0D5DD` | Borders and dividers |
-| `color.ink.100` | `#EAECF0` | Subtle borders and disabled surfaces |
-| `color.canvas` | `#F8FAFC` | Application background |
+| `color.ink.950` | `#111827` | Primary text, dark navigation, strong headings |
+| `color.ink.700` | `#334155` | Secondary text |
+| `color.ink.500` | `#64748B` | Supporting text, placeholders |
+| `color.ink.300` | `#E5E7EB` | Borders and dividers |
+| `color.ink.100` | `#F1F5F9` | Subtle borders and disabled surfaces |
+| `color.canvas` | `#F8F9FC` | Application background |
 | `color.surface` | `#FFFFFF` | Cards, forms, dialogs |
 | `color.surface.muted` | `#F2F4F7` | Secondary panels and input backgrounds |
-| `color.primary.700` | `#3538CD` | Primary button, active navigation, links |
-| `color.primary.600` | `#444CE7` | Primary hover and interactive emphasis |
-| `color.primary.100` | `#EEF4FF` | Primary tint and selected surfaces |
+| `color.primary.700` | `#6C3DF4` | Primary button, active navigation, links |
+| `color.primary.600` | `#5926DD` | Primary hover and interactive emphasis |
+| `color.primary.100` | `#F0EBFF` | Primary tint and selected surfaces |
+| `color.accent.700` | `#F43F75` | Restrained brand accent |
+| `color.accent.100` | `#FFF0F4` | Soft brand accent surface |
 
 #### Semantic States
 
 | Token | Value | Usage |
 |---|---|---|
-| `color.success.700` | `#027A48` | Confirmed status and success text |
-| `color.success.100` | `#ECFDF3` | Success background |
-| `color.warning.700` | `#B54708` | Limited availability and warnings |
-| `color.warning.100` | `#FFFAEB` | Warning background |
-| `color.error.700` | `#B42318` | Validation errors and destructive actions |
-| `color.error.100` | `#FEF3F2` | Error background |
+| `color.success.700` | `#15803D` | Confirmed status and success text |
+| `color.success.100` | `#F0FDF4` | Success background |
+| `color.warning.700` | `#D97706` | Limited availability and warnings |
+| `color.warning.100` | `#FFFBEB` | Warning background |
+| `color.error.700` | `#DC2626` | Validation errors and destructive actions |
+| `color.error.100` | `#FEF2F2` | Error background |
 | `color.info.700` | `#175CD3` | Informational messages |
 | `color.info.100` | `#EFF8FF` | Informational background |
 

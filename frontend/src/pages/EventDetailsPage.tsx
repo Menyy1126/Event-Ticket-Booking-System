@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ErrorMessage, PageState } from '../components/feedback/PageState';
+import Icon from '../components/ui/Icon';
 import { useAuth } from '../app/providers';
 import { apiClient } from '../lib/api-client';
 import { getErrorMessage, hasHttpStatus } from '../lib/errors';
@@ -66,21 +67,25 @@ export default function EventDetailsPage(): JSX.Element {
 
   if (isLoading)
     return (
-      <p className="py-12 text-center text-body text-ink-500" role="status">
-        Loading event…
-      </p>
+      <div className="page-wrap">
+        <div className="h-96 animate-pulse rounded-2xl bg-surface-muted" role="status">
+          Loading event…
+        </div>
+      </div>
     );
   if (!event)
     return (
-      <PageState
-        title="Event unavailable"
-        message={error || 'This event could not be found.'}
-        action={
-          <Link className="text-primary-700 underline" to="/events">
-            Browse events
-          </Link>
-        }
-      />
+      <div className="page-wrap">
+        <PageState
+          title="Event unavailable"
+          message={error || 'This event could not be found.'}
+          action={
+            <Link className="button-primary" to="/events">
+              Explore events
+            </Link>
+          }
+        />
+      </div>
     );
 
   const availability = getAvailabilityDisplay(event.availableSeats);
@@ -88,95 +93,134 @@ export default function EventDetailsPage(): JSX.Element {
   const unavailable = availability.variant === 'sold-out' || isStarted;
 
   return (
-    <article className="mx-auto max-w-3xl space-y-6">
-      <Link className="text-body-sm text-primary-700 hover:underline" to="/events">
-        ← All events
+    <article className="page-wrap space-y-6">
+      <Link
+        className="inline-flex items-center gap-2 text-body-sm font-semibold text-ink-500 hover:text-primary-700"
+        to="/events"
+      >
+        ← Explore events
       </Link>
-      <section className="rounded-lg border border-ink-100 bg-surface p-6 shadow-sm tablet:p-8">
-        <p className="text-caption font-semibold capitalize tracking-wide text-primary-700">
-          {event.category}
-        </p>
-        <h1 className="mt-2 text-heading-xl text-ink-950">{event.name}</h1>
-        <dl className="mt-6 grid gap-5 tablet:grid-cols-2">
-          <div>
-            <dt className="text-label text-ink-500">Venue</dt>
-            <dd className="mt-1 text-body text-ink-950">{event.venue}</dd>
+      <div className="grid items-start gap-6 desktop:grid-cols-[minmax(0,1.5fr)_minmax(300px,.8fr)]">
+        <section className="overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-sm">
+          <div className="event-artwork h-56 tablet:h-80 desktop:h-[420px]">
+            <img src={`/event-art/${event.category}.svg`} alt={`${event.category} event artwork`} />
           </div>
-          <div>
-            <dt className="text-label text-ink-500">Date and time</dt>
-            <dd className="mt-1 text-body text-ink-950">{formatDateTimeIST(event.startsAtUtc)}</dd>
+          <div className="p-5 tablet:p-8">
+            <p className="eyebrow">{event.category}</p>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-950 tablet:text-4xl">
+              {event.name}
+            </h1>
+            <div className="mt-6 grid gap-4 border-t border-ink-100 pt-6 tablet:grid-cols-2">
+              <p className="flex items-start gap-3 text-body text-ink-700">
+                <Icon name="calendar" className="mt-0.5 shrink-0 text-primary-700" />
+                {formatDateTimeIST(event.startsAtUtc)}
+              </p>
+              <p className="flex items-start gap-3 text-body text-ink-700">
+                <Icon name="pin" className="mt-0.5 shrink-0 text-primary-700" />
+                {event.venue}
+              </p>
+            </div>
           </div>
-          <div>
-            <dt className="text-label text-ink-500">Ticket price</dt>
-            <dd className="mt-1 text-heading-lg text-ink-950">
-              {formatCurrencyINR(event.ticketPriceInr)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-label text-ink-500">Availability</dt>
-            <dd className="mt-1 text-body text-ink-950">
-              {availability.label}
-              {isStarted ? ' · Event has started' : ''}
-            </dd>
-          </div>
-        </dl>
-        {error && (
-          <div className="mt-5">
-            <ErrorMessage>{error}</ErrorMessage>
-          </div>
-        )}
-        {!success && (
-          <form
-            className="mt-8 space-y-4 border-t border-ink-100 pt-6"
-            onSubmit={(formEvent) => {
-              formEvent.preventDefault();
-              void bookTickets(event);
-            }}
-          >
-            <label className="block text-label text-ink-700" htmlFor="ticket-quantity">
-              Number of tickets
-            </label>
-            <input
-              id="ticket-quantity"
-              aria-label="Number of tickets"
-              className="min-h-11 w-full rounded-md border border-ink-300 px-3 text-body tablet:w-40"
-              type="number"
-              min="1"
-              max={event.availableSeats}
-              step="1"
-              value={quantity}
-              disabled={unavailable || isBooking}
-              onChange={(formEvent) => setQuantity(Number(formEvent.target.value))}
-            />
-            <p className="text-body-sm text-ink-700">
-              Estimated total: {formatCurrencyINR(Number(event.ticketPriceInr) * quantity)}. Final
-              price and availability are confirmed by the server.
-            </p>
-            <button
-              className="min-h-11 w-full rounded-md bg-primary-700 px-5 text-label text-white hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50 tablet:w-auto"
-              disabled={unavailable || isBooking || quantity < 1 || quantity > event.availableSeats}
-              type="submit"
+        </section>
+
+        <aside className="h-fit rounded-2xl border border-ink-100 bg-white p-5 shadow-sm tablet:p-7 desktop:sticky desktop:top-24">
+          <p className="eyebrow">Your night out</p>
+          <h2 className="mt-2 text-heading-md font-bold text-ink-950">Tickets</h2>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight text-ink-950">
+            {formatCurrencyINR(event.ticketPriceInr)}
+            <span className="ml-1 text-body-sm font-medium text-ink-500">/ ticket</span>
+          </p>
+          <div className="mt-5 flex items-center justify-between border-y border-ink-100 py-4 text-body-sm">
+            <span className="text-ink-500">Availability</span>
+            <span
+              className={`status-badge ${availability.variant === 'sold-out' ? 'bg-error-100 text-error-700' : availability.variant === 'limited' ? 'bg-warning-100 text-warning-700' : 'bg-success-100 text-success-700'}`}
             >
-              {isBooking ? 'Booking…' : 'Book tickets'}
-            </button>
-          </form>
-        )}
-        {success && (
-          <div className="mt-8 space-y-3 rounded-md bg-success-100 p-5" role="status">
-            <h2 className="text-heading-md text-success-700">Booking confirmed</h2>
-            <p className="text-body text-ink-700">
-              {success.ticketCount} tickets · {formatCurrencyINR(success.totalPriceInr)}
-            </p>
-            <p className="text-body-sm text-ink-700">Booking reference: {success.id}</p>
-            <Link
-              className="inline-flex min-h-11 items-center text-label text-primary-700 underline"
-              to="/bookings"
-            >
-              View my bookings
-            </Link>
+              {isStarted ? 'Event started' : availability.label}
+            </span>
           </div>
-        )}
-      </section>
+          {error && (
+            <div className="mt-4">
+              <ErrorMessage>{error}</ErrorMessage>
+            </div>
+          )}
+          {!success && (
+            <form
+              className="mt-5 space-y-4"
+              onSubmit={(formEvent) => {
+                formEvent.preventDefault();
+                void bookTickets(event);
+              }}
+            >
+              <label className="block text-label text-ink-700" htmlFor="ticket-quantity">
+                Number of tickets
+              </label>
+              <div className="flex items-center gap-3">
+                <button
+                  className="icon-button border border-ink-300"
+                  aria-label="Decrease tickets"
+                  type="button"
+                  disabled={unavailable || isBooking || quantity <= 1}
+                  onClick={() => setQuantity((count) => Math.max(1, count - 1))}
+                >
+                  <Icon name="minus" />
+                </button>
+                <input
+                  id="ticket-quantity"
+                  aria-label="Number of tickets"
+                  className="field-control max-w-24 text-center font-bold"
+                  type="number"
+                  min="1"
+                  max={event.availableSeats}
+                  step="1"
+                  value={quantity}
+                  disabled={unavailable || isBooking}
+                  onChange={(formEvent) => setQuantity(Number(formEvent.target.value))}
+                />
+                <button
+                  className="icon-button border border-ink-300"
+                  aria-label="Increase tickets"
+                  type="button"
+                  disabled={unavailable || isBooking || quantity >= event.availableSeats}
+                  onClick={() => setQuantity((count) => Math.min(event.availableSeats, count + 1))}
+                >
+                  <Icon name="plus" />
+                </button>
+              </div>
+              <div className="flex items-center justify-between border-t border-ink-100 pt-4 text-body-sm">
+                <span className="text-ink-500">Total</span>
+                <strong className="text-lg text-ink-950">
+                  {formatCurrencyINR(Number(event.ticketPriceInr) * quantity)}
+                </strong>
+              </div>
+              <p className="text-caption text-ink-500">
+                Final availability and price are confirmed by the server.
+              </p>
+              <button
+                className="button-primary w-full"
+                disabled={
+                  unavailable || isBooking || quantity < 1 || quantity > event.availableSeats
+                }
+                type="submit"
+              >
+                {isBooking ? 'Booking…' : 'Book tickets'}
+                <Icon name="arrow" size={17} />
+              </button>
+            </form>
+          )}
+          {success && (
+            <div className="mt-5 space-y-3 rounded-md bg-success-100 p-5" role="status">
+              <h2 className="text-heading-md font-bold text-success-700">Booking confirmed</h2>
+              <p className="text-body text-ink-700">
+                {success.ticketCount} tickets · {formatCurrencyINR(success.totalPriceInr)}
+              </p>
+              <p className="text-body-sm text-ink-700">Booking reference: {success.id}</p>
+              <Link className="button-primary w-full" to="/bookings">
+                View my bookings
+              </Link>
+            </div>
+          )}
+        </aside>
+      </div>
     </article>
   );
 }

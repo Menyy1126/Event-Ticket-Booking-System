@@ -105,4 +105,28 @@ describe('BookingsPage', () => {
     );
     expect(await screen.findByText('Cancelled')).toBeInTheDocument();
   });
+
+  it('filters the current booking page by cancellation status', async () => {
+    vi.mocked(apiClient.get).mockResolvedValueOnce({
+      data: [
+        booking,
+        {
+          ...booking,
+          id: 'cancelled-1',
+          status: 'cancelled',
+          cancelledAt: '2027-01-02T00:00:00.000Z',
+        },
+      ],
+      meta: { page: 1, limit: 20, total: 2, totalPages: 1 },
+    });
+    render(
+      <MemoryRouter>
+        <BookingsPage />
+      </MemoryRouter>,
+    );
+    await screen.findAllByRole('heading', { name: 'Monsoon Jazz Night' });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelled bookings' }));
+    expect(screen.getByText('cancelled-1')).toBeInTheDocument();
+    expect(screen.queryByText('booking-12345678')).not.toBeInTheDocument();
+  });
 });

@@ -150,4 +150,20 @@ describe('EventsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
     await waitFor(() => expect(apiClient.get).toHaveBeenLastCalledWith('/events?page=2&limit=12'));
   });
+
+  it('applies a category chip through the documented search API', async () => {
+    vi.mocked(apiClient.get)
+      .mockResolvedValueOnce({ data: [], meta: { page: 1, limit: 12, total: 0, totalPages: 0 } })
+      .mockResolvedValueOnce({
+        data: [event],
+        meta: { page: 1, limit: 12, total: 1, totalPages: 1 },
+      });
+    renderPage();
+    await screen.findByText('No upcoming events');
+    fireEvent.click(screen.getByRole('button', { name: 'Concerts' }));
+    await screen.findByRole('heading', { name: 'Monsoon Jazz Night' });
+    expect(apiClient.get).toHaveBeenLastCalledWith(
+      '/events/search?category=concert&page=1&limit=12',
+    );
+  });
 });

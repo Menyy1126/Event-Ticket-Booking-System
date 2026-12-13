@@ -29,6 +29,7 @@
 18. [Change Management and Code Review](#18-change-management-and-code-review)
 19. [Prohibited Practices](#19-prohibited-practices)
 20. [Definition of Done](#20-definition-of-done)
+21. [Incubyte Assessment — AI History Requirements](#incubyte-assessment--ai-history-requirements)
 
 ---
 
@@ -1068,6 +1069,24 @@ Rules:
 - If the AI tool does not provide an export feature, copy the full session text.
 
 The `prompts/` folder is included in version control. Its contents are part of the submission.
+
+## Incubyte Assessment — AI History Requirements
+
+1. Always follow the Incubyte assessment requirements and the current source-of-truth project documents.
+2. Preserve the root `prompts/` directory. Do not remove its placeholder or history instructions.
+3. Never delete or overwrite original AI history.
+4. Preserve every assessment-related AI session in its original exported format whenever the tool supports that export.
+5. At the end of each development session, verify whether the complete original session history has been saved and report the result.
+6. If automatic export is unavailable, remind the developer to export or save the complete conversation through the tool's supported method. Do not silently claim it was saved.
+7. Never create summarized, reconstructed, or fabricated transcripts, timestamps, or share links.
+8. Keep reusable prompt templates under `docs/prompt-templates/`, separate from original conversation history under `prompts/`.
+9. Maintain the README section titled **My AI Usage** and keep it accurate to tools actually used.
+10. Include accurate AI co-author trailers in AI-assisted commits. Use only the tool name and email required by the assessment; do not guess an attribution identity. Never commit unless authorized.
+11. Follow Red-Green-Refactor TDD for new behavior and preserve genuine test evidence.
+12. Run relevant tests after implementation.
+13. Never claim successful verification without actually performing it; report failures, skips, and blockers honestly.
+14. Preserve existing backend API contracts and business rules during frontend redesign. Preserve the approved Tixora name, logo, favicon, and brand colors.
+15. Never rewrite Git history to simulate development stages or TDD compliance.
 
 ---
 

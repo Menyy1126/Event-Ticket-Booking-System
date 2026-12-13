@@ -16,34 +16,38 @@ const config: Config = {
       colors: {
         // Brand and foundation
         ink: {
-          950: '#101828',
-          700: '#344054',
-          500: '#667085',
-          300: '#D0D5DD',
-          100: '#EAECF0',
+          950: '#111827',
+          700: '#334155',
+          500: '#64748B',
+          300: '#E5E7EB',
+          100: '#F1F5F9',
         },
-        canvas: '#F8FAFC',
+        canvas: '#F8F9FC',
         surface: {
           DEFAULT: '#FFFFFF',
           muted: '#F2F4F7',
         },
         primary: {
-          700: '#3538CD',
-          600: '#444CE7',
-          100: '#EEF4FF',
+          700: '#6C3DF4',
+          600: '#5926DD',
+          100: '#F0EBFF',
+        },
+        accent: {
+          700: '#F43F75',
+          100: '#FFF0F4',
         },
         // Semantic states
         success: {
-          700: '#027A48',
-          100: '#ECFDF3',
+          700: '#15803D',
+          100: '#F0FDF4',
         },
         warning: {
-          700: '#B54708',
-          100: '#FFFAEB',
+          700: '#D97706',
+          100: '#FFFBEB',
         },
         error: {
-          700: '#B42318',
-          100: '#FEF3F2',
+          700: '#DC2626',
+          100: '#FEF2F2',
         },
         info: {
           700: '#175CD3',

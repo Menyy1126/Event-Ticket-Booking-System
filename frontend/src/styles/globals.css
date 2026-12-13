@@ -1,13 +1,7 @@
-/*
- * Global styles and Tailwind CSS directives.
- * Design tokens are configured in tailwind.config.ts (DESIGN.md §3).
- */
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ── Base reset and typography ───────────────────────────────────────────── */
 @layer base {
   *,
   *::before,
@@ -16,37 +10,108 @@
   }
 
   html {
-    /* Smooth scrolling */
     scroll-behavior: smooth;
-    /* Prevent font size inflation on mobile */
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply bg-canvas font-sans text-body text-ink-950;
     margin: 0;
+    min-width: 320px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Accessible focus ring — visible on all interactive elements */
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+
   :focus-visible {
-    @apply rounded-sm outline outline-2 outline-offset-2 outline-primary-600;
+    @apply outline outline-2 outline-offset-2 outline-primary-700;
+  }
+}
+
+@layer components {
+  .page-wrap {
+    @apply mx-auto w-full max-w-content px-4 py-8 tablet:px-6 tablet:py-10 desktop:px-8 desktop:py-12;
   }
 
-  /* Prevent focus ring from appearing on mouse click */
-  :focus:not(:focus-visible) {
-    outline: none;
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Reduce motion for users who prefer it (DESIGN.md §12) */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+  @media (min-width: 1024px) {
+    .admin-layout {
+      grid-template-columns: 220px minmax(0, 1fr);
     }
+  }
+
+  .eyebrow {
+    @apply text-caption font-bold uppercase tracking-[0.16em] text-primary-700;
+  }
+
+  .surface-card {
+    @apply rounded-lg border border-ink-100 bg-surface shadow-sm;
+  }
+
+  .field-control {
+    @apply min-h-11 w-full rounded-md border border-ink-300 bg-white px-3 text-body text-ink-950 transition-colors placeholder:text-ink-500 focus:border-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-100;
+  }
+
+  .button-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary-700 px-5 text-label text-white transition-colors hover:bg-primary-600 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .button-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-ink-300 bg-white px-4 text-label text-ink-700 transition-colors hover:border-ink-500 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .icon-button {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-ink-700 transition-colors hover:bg-surface-muted;
+  }
+
+  .nav-link {
+    @apply inline-flex min-h-10 items-center rounded-md px-3 text-body-sm font-semibold text-ink-700 transition-colors hover:bg-surface-muted hover:text-ink-950;
+  }
+
+  .nav-link-active {
+    @apply bg-primary-100 text-primary-700;
+  }
+
+  .event-artwork {
+    @apply relative isolate overflow-hidden bg-ink-950;
+  }
+
+  .event-artwork img {
+    @apply h-full w-full object-cover transition-transform duration-300;
+  }
+
+  .event-card:hover .event-artwork img {
+    transform: scale(1.045);
+  }
+
+  .status-badge {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-caption font-bold;
+  }
+
+  .booking-tab {
+    @apply min-h-10 rounded-full border border-ink-100 bg-white px-4 text-body-sm font-semibold text-ink-700 transition-colors hover:border-primary-700 hover:text-primary-700;
+  }
+
+  .booking-tab-active {
+    @apply border-primary-700 bg-primary-700 text-white hover:bg-primary-600 hover:text-white;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

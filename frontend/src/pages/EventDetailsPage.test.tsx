@@ -98,4 +98,22 @@ describe('EventDetailsPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Not enough seats available.');
     expect(apiClient.get).toHaveBeenCalledTimes(2);
   });
+
+  it('updates the live ticket total with the quantity controls', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: { id: 'u1', email: 'u@example.test', role: 'user' },
+      isAuthenticated: true,
+      isAdmin: false,
+      isLoading: false,
+      setUser: vi.fn(),
+    });
+    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: event });
+    renderPage();
+    await screen.findByRole('heading', { name: event.name });
+    fireEvent.click(screen.getByRole('button', { name: 'Increase tickets' }));
+    expect(screen.getByLabelText('Number of tickets')).toHaveValue(2);
+    expect(screen.getByText('₹2,500.00')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease tickets' }));
+    expect(screen.getByLabelText('Number of tickets')).toHaveValue(1);
+  });
 });

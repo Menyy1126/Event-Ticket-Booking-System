@@ -52,16 +52,39 @@ test.afterAll(async () => {
 test('visitor discovery, authentication, booking, cancellation, and admin event management', async ({
   page,
 }) => {
+  const browserErrors: string[] = [];
+  const failedApiResponses: string[] = [];
+  page.on('pageerror', (error) => browserErrors.push(error.message));
+  page.on('response', (response) => {
+    if (response.url().includes('/api/') && response.status() >= 500) {
+      failedApiResponses.push(`${response.status()} ${new URL(response.url()).pathname}`);
+    }
+  });
+
   await page.goto('/events');
   await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
   await expect(page.getByRole('heading', { name: eventName })).toBeVisible();
   await page.screenshot({ path: resolve('docs/screenshots/events-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: resolve('docs/screenshots/events-mobile.png'), fullPage: true });
-  const mobileLayout = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth,
-  );
-  expect(mobileLayout).toBe(true);
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await expect(page.getByLabel('Search events').last()).toBeVisible();
+  await page.getByRole('button', { name: 'Close menu' }).click();
+  for (const width of [375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layoutFits = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    );
+    expect(layoutFits, `layout should fit at ${width}px`).toBe(true);
+  }
+  const brokenImages = await page
+    .locator('img')
+    .evaluateAll(
+      (images) =>
+        images.filter((image) => image instanceof HTMLImageElement && image.naturalWidth === 0)
+          .length,
+    );
+  expect(brokenImages).toBe(0);
   await page.setViewportSize({ width: 1280, height: 800 });
 
   await page.goto('/bookings');
@@ -104,6 +127,11 @@ test('visitor discovery, authentication, booking, cancellation, and admin event 
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 
   await page.goto('/events');
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: 'My bookings' }),
+  ).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search events' }).fill(eventName);
   await page.getByRole('button', { name: 'Search events' }).click();
   await page.getByRole('link', { name: 'View event' }).click();
@@ -145,9 +173,11 @@ test('visitor discovery, authentication, booking, cancellation, and admin event 
   await page.getByRole('button', { name: 'Create event' }).click();
   await expect(page.getByText('Event created successfully.')).toBeVisible();
   await page.getByLabel(`Seats to add for ${adminEventName}`).fill('5');
+  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: `Add seats to ${adminEventName}` }).click();
   await expect(page.getByText('Seats added successfully.')).toBeVisible();
   await expect(page.getByText('30', { exact: true })).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: resolve('docs/screenshots/admin-events.png'), fullPage: true });
   await page.getByRole('button', { name: `Edit ${adminEventName}` }).click();
 
@@ -158,6 +188,8 @@ test('visitor discovery, authentication, booking, cancellation, and admin event 
   await page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: `Delete ${updatedName}` }).click();
   await expect(page.getByText('Event deleted successfully.')).toBeVisible();
+  expect(browserErrors).toEqual([]);
+  expect(failedApiResponses).toEqual([]);
 });
 
 function databasePool(): Pool {

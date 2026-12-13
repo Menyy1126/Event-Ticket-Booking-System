@@ -123,6 +123,7 @@ describe('AdminEventsPage', () => {
     vi.mocked(apiClient.post).mockResolvedValueOnce({
       data: { ...event, availableSeats: 28 },
     });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     render(
       <MemoryRouter>
@@ -137,6 +138,25 @@ describe('AdminEventsPage', () => {
 
     expect(await screen.findByText('Seats added successfully.')).toBeInTheDocument();
     expect(apiClient.post).toHaveBeenCalledWith('/events/e1/add-seats', { seats: 8 });
+  });
+
+  it('does not add seats when the administrator declines confirmation', async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: [event],
+      meta: { page: 1, limit: 100, total: 1, totalPages: 1 },
+    });
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(
+      <MemoryRouter>
+        <AdminEventsPage />
+      </MemoryRouter>,
+    );
+    fireEvent.change(await screen.findByLabelText('Seats to add for Monsoon Jazz Night'), {
+      target: { value: '8' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add seats to Monsoon Jazz Night' }));
+    expect(window.confirm).toHaveBeenCalled();
+    expect(apiClient.post).not.toHaveBeenCalled();
   });
 
   it('keeps event cards sized independently from their management controls', async () => {
