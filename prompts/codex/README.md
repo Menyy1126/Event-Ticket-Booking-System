@@ -1,5 +1,12 @@
-# Codex history folder
+# AI Conversation History
 
-Place only complete, genuine OpenAI Codex session exports here in the exact original exported format. No Codex rollout logs or historical conversation export was available in the repository history or working tree when this instruction was added.
+## Project
+Tixora – Event Ticket Booking System
 
-Do not copy private raw rollout logs into this folder. Do not create transcripts from source code or memory. If no supported complete export is available, keep this directory empty and remind the developer to save the project conversation through an approved export or genuine share link.
+## AI Tool Used
+OpenAI Codex
+
+## Original AI Conversation
+
+[View Complete Codex Development Conversation]
+https://chatgpt.com/s/cx_6b1ea9b28e948191878c34a5e3ad980b
