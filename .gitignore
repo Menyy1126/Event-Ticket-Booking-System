@@ -1,0 +1,78 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Environment files — NEVER commit real credentials
+.env
+.env.local
+.env.*
+!.env.example
+.env.development
+.env.test
+.env.production
+.env.*.local
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS artefacts
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V7
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Editor directories
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Vitest cache
+.vitest/
+test-results/
+playwright-report/
+
+# PostgreSQL exports and local snapshots
+*.dump
+*.pgdump
+*.backup
+*.sql.gz
+
+# Vite cache
+.vite/
+
+# Misc
+*.pem
+*.key
+*.cert
+
+# Python (existing .venv in root — not part of this project)
+.venv/
+__pycache__/
+*.pyc

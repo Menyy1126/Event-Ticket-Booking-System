@@ -1,0 +1,52 @@
+/*
+ * Global styles and Tailwind CSS directives.
+ * Design tokens are configured in tailwind.config.ts (DESIGN.md §3).
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base reset and typography ───────────────────────────────────────────── */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    /* Smooth scrolling */
+    scroll-behavior: smooth;
+    /* Prevent font size inflation on mobile */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-body text-ink-950;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Accessible focus ring — visible on all interactive elements */
+  :focus-visible {
+    @apply rounded-sm outline outline-2 outline-offset-2 outline-primary-600;
+  }
+
+  /* Prevent focus ring from appearing on mouse click */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Reduce motion for users who prefer it (DESIGN.md §12) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
